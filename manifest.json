@@ -1,0 +1,9 @@
+{
+  "name": "WolfScout",
+  "short_name": "WolfScout",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#1a1a1a",
+  "icons": []
+}

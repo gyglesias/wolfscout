@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WolfScout</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a1a">
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#111;
+color:#eee;
+margin:0;
+padding:0;
+}
+header{
+background:#1f1f1f;
+padding:20px;
+text-align:center;
+border-bottom:2px solid #6b7280;
+}
+header h1{
+margin:0;
+color:#9ca3af;
+}
+.container{
+padding:20px;
+max-width:900px;
+margin:auto;
+}
+.card{
+background:#1c1c1c;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+}
+input, textarea, select{
+width:100%;
+padding:12px;
+margin-top:8px;
+margin-bottom:15px;
+border-radius:8px;
+border:none;
+background:#2a2a2a;
+color:white;
+}
+button{
+background:#6b7280;
+color:white;
+padding:12px 20px;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+.site{
+border:1px solid #444;
+padding:15px;
+margin-top:15px;
+border-radius:10px;
+}
+.small{
+font-size:14px;
+color:#aaa;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🐺 WolfScout</h1>
+<p>Alpha Wolf Inspired Camping Tracker</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Add Campsite</h2>
+
+<input id="name" placeholder="Campground Name">
+<input id="location" placeholder="Location">
+<input id="stall" placeholder="Stall Number">
+<input id="services" placeholder="Services / Hookups">
+<input id="cost" type="number" placeholder="Stay Cost">
+<input id="rating" type="number" min="1" max="5" placeholder="Star Rating (1-5)">
+<textarea id="review" placeholder="Review"></textarea>
+<input id="photo" type="file" accept="image/*">
+
+<button onclick="saveSite()">Save Campsite</button>
+</div>
+
+<div class="card">
+<h2>Saved Campsites</h2>
+<div id="sites"></div>
+</div>
+
+</div>
+
+<script>
+let campsites = JSON.parse(localStorage.getItem('wolfscout_sites') || '[]');
+
+function saveSite(){
+const fileInput = document.getElementById('photo');
+const reader = new FileReader();
+
+reader.onload = function(){
+const campsite = {
+name: document.getElementById('name').value,
+location: document.getElementById('location').value,
+stall: document.getElementById('stall').value,
+services: document.getElementById('services').value,
+cost: document.getElementById('cost').value,
+rating: document.getElementById('rating').value,
+review: document.getElementById('review').value,
+photo: reader.result || "",
+date: new Date().toLocaleDateString()
+};
+
+campsites.push(campsite);
+localStorage.setItem('wolfscout_sites', JSON.stringify(campsites));
+renderSites();
+alert('Campsite saved!');
+};
+
+if(fileInput.files[0]){
+reader.readAsDataURL(fileInput.files[0]);
+}else{
+reader.onload();
+}
+}
+
+function renderSites(){
+const container = document.getElementById('sites');
+container.innerHTML = '';
+
+campsites.reverse().forEach((site,index)=>{
+container.innerHTML += `
+<div class="site">
+<h3>${site.name}</h3>
+<p><strong>Location:</strong> ${site.location}</p>
+<p><strong>Stall:</strong> ${site.stall}</p>
+<p><strong>Services:</strong> ${site.services}</p>
+<p><strong>Cost:</strong> $${site.cost}</p>
+<p><strong>Rating:</strong> ${site.rating} ⭐</p>
+<p>${site.review}</p>
+${site.photo ? `<img src="${site.photo}" style="width:100%;border-radius:10px;margin-top:10px;">` : ''}
+<p class="small">Saved: ${site.date}</p>
+</div>
+`;
+});
+}
+
+renderSites();
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
